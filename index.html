@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solenne Skin Nourish</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
+<style>
+  /* ── Swap these for the client's brand ───────────────────────── */
+  :root{
+    --bg:#e8f3f4; --bg2:#f4f8f8; --ink:#0f2a22; --muted:#5d6f6a;
+    --jar:#3f7a45; --jar-dark:#24502b; --mint:#cfe7e3; --gold:#c9a45c;
+    --serif:"Bodoni Moda", "Didot", Georgia, serif; --sans:"Inter", system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html.lenis,html.lenis body{height:auto}
+  .lenis.lenis-smooth{scroll-behavior:auto!important}
+  body{font-family:var(--sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+  img{display:block;max-width:100%;-webkit-user-drag:none;user-select:none}
+
+  /* Nav */
+  nav{position:fixed;inset:0 0 auto 0;height:64px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 3vw;z-index:50;font-size:13px}
+  nav .links{display:flex;gap:26px}
+  nav .links a,nav .right a{color:var(--ink);text-decoration:none;opacity:.8}
+  nav .links a:first-child{opacity:1;font-weight:600}
+  nav .brand{font-family:var(--serif);font-size:26px;letter-spacing:.18em;font-weight:500}
+  nav .right{display:flex;gap:18px;justify-content:flex-end;align-items:center}
+  nav .right svg{width:18px;height:18px}
+
+  /* Scroll story */
+  #story{height:820vh;position:relative}
+  .stage{position:sticky;top:0;height:100vh;overflow:hidden;background:linear-gradient(180deg,var(--bg),var(--bg2));contain:strict}
+  .abs{position:absolute;left:50%;top:50%;will-change:transform,opacity;backface-visibility:hidden}
+
+  .word{font-family:var(--serif);font-size:clamp(90px,19vw,330px);line-height:1;letter-spacing:-.01em;transform:translate3d(-50%,-50%,0);color:var(--ink);white-space:nowrap;font-weight:500;font-variation-settings:"opsz" 30}
+  #leavesWrap{position:absolute;inset:0;will-change:transform,opacity;pointer-events:none}
+  #leaves{position:absolute;left:0;bottom:-2vh;height:95vh;width:100%}
+  #aloeImg{position:absolute;left:50%;bottom:-3vh;width:max(104vw,120vh);max-width:none;transform:translateX(-50%);display:none}
+  .has-aloe #leaves{display:none} .has-aloe #aloeImg{display:block}
+
+  /* Jar: drawn version, replaced by jar-lid.png + jar-body.png when present */
+  #jar{width:clamp(200px,24vw,360px)}
+  .jar{position:relative;width:100%}
+  .lid{position:relative;width:94%;margin:0 auto;z-index:2;will-change:transform}
+  .lid .side{height:clamp(60px,7.2vw,108px);border-radius:10px 10px 14px 14px/10px 10px 22px 22px;
+    background:linear-gradient(90deg,#16191c 0%,#3b4045 18%,#565c62 34%,#2c3034 60%,#121416 100%)}
+  .lid .top{position:absolute;left:0;right:0;top:-10px;height:22px;border-radius:50%;background:radial-gradient(ellipse at 40% 40%,#4a5056,#24282b)}
+  .body{position:relative;margin-top:-6px;height:clamp(120px,14vw,215px);border-radius:8px 8px 40px 40px/8px 8px 26px 26px;
+    background:linear-gradient(90deg,var(--jar-dark) 0%,#4f8f55 22%,#62a468 36%,var(--jar) 58%,#2a5a30 85%,#1d4222 100%);overflow:hidden}
+  .body::before{content:"";position:absolute;inset:0 0 auto 0;height:12px;background:linear-gradient(#1c3d21aa,transparent)}
+  .label{position:absolute;left:14%;top:20%;color:#eaf3e6;font-family:var(--serif);line-height:.95;font-size:clamp(16px,2vw,30px);letter-spacing:.04em}
+  .label small{display:block;font-family:var(--sans);font-size:clamp(6px,.6vw,9px);letter-spacing:.2em;margin-top:8px;opacity:.85}
+  .label .tiny{display:block;font-family:var(--sans);font-size:clamp(5px,.5vw,8px);letter-spacing:.15em;opacity:.7;margin-bottom:6px}
+  .fine{position:absolute;right:12%;top:22%;width:26%;font-size:clamp(4px,.4vw,6px);line-height:1.6;color:#e5efe1aa;letter-spacing:.05em}
+  .jar-shadow{position:absolute;left:8%;right:8%;bottom:-40px;height:30px;border-radius:50%;background:radial-gradient(rgba(20,50,30,.3),transparent 70%);will-change:transform,opacity}
+  .lid img,.body img{width:100%}
+  .jar-img .lid .side,.jar-img .lid .top,.jar-img .label,.jar-img .fine,.jar-img .body::before{display:none}
+  .jar-img .lid{width:100%}
+  .jar-img .body{height:auto;background:none;border-radius:0;overflow:visible;margin-top:-14.4%} /* lid covers the jar's neck */
+  .jar-img .jar-shadow{bottom:-18px}
+  .ing .ic img{object-fit:contain;padding:10%}
+
+  /* Ingredients */
+  .ing{width:clamp(150px,15vw,220px);text-align:center;opacity:0}
+  .ic{border-radius:50%;background:#fff;box-shadow:0 10px 30px rgba(15,42,34,.12),inset 0 0 0 1px rgba(15,42,34,.06);display:grid;place-items:center;overflow:hidden}
+  .ing .ic{width:clamp(54px,5vw,76px);height:clamp(54px,5vw,76px);margin:0 auto 10px}
+  .ic svg{width:62%;height:62%} .ic img{width:100%;height:100%;object-fit:cover}
+  .ing h4{font-size:clamp(13px,1.05vw,16px);font-weight:600;margin-bottom:6px}
+  .ing p{font-size:clamp(11px,.8vw,12.5px);color:var(--muted);line-height:1.5}
+
+  /* Benefits */
+  #circle{width:clamp(260px,34vw,520px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0f1ee,var(--mint))}
+  #hand{width:clamp(300px,40vw,640px);opacity:0;display:none;filter:drop-shadow(0 18px 24px rgba(15,42,34,.12))}
+  .has-hand #hand{display:block}
+  .ben{display:flex;gap:16px;align-items:flex-start;width:clamp(260px,26vw,380px);opacity:0}
+  .ben .ic{flex:none;width:54px;height:54px}
+  .ben .ic svg{width:28px;height:28px}
+  .ben h4{font-size:clamp(14px,1.2vw,18px);font-weight:600;margin:4px 0 6px}
+  .ben p{font-size:clamp(12px,.85vw,13.5px);color:var(--muted);line-height:1.5}
+
+  /* Final scene */
+  #final{position:absolute;inset:0;opacity:0;pointer-events:none;background:linear-gradient(180deg,#eef4f2,#f7f5ef) center/cover no-repeat;will-change:opacity,transform}
+  #final.on{pointer-events:auto}
+  .has-scene .drawn{display:none}
+  .arch{position:absolute;left:50%;bottom:16vh;width:clamp(300px,40vw,640px);aspect-ratio:1;border-radius:50%;transform:translateX(-50%);
+    border:clamp(8px,.9vw,14px) solid var(--gold);box-shadow:inset 0 0 0 4px #e6cf9a,0 20px 60px rgba(150,110,40,.18)}
+  .wall{position:absolute;left:0;right:0;bottom:0;height:22vh;background:linear-gradient(#f3f1ea,#e7e3d8)}
+  .ped{position:absolute;bottom:16vh;background:linear-gradient(90deg,#f5f4ef,#fff 40%,#e9e6dc);border-radius:6px;box-shadow:0 20px 40px rgba(0,0,0,.08)}
+  .plant{position:absolute;bottom:20vh;width:clamp(180px,22vw,340px)}
+  .copy{position:absolute;left:0;right:0;top:13vh;text-align:center;will-change:transform,opacity}
+  .copy h1{font-family:var(--serif);font-weight:500;font-size:clamp(34px,5.4vw,84px);letter-spacing:.04em;color:var(--ink);font-variation-settings:"opsz" 30;text-shadow:0 2px 30px rgba(255,255,255,.8);white-space:nowrap}
+  .copy .sub{margin-top:6px;font-size:clamp(12px,1vw,15px);color:var(--muted)}
+  .copy .btn{margin-top:18px;background:#fff;color:var(--ink);border:none;padding:12px 30px;border-radius:6px;font:600 14px var(--sans);box-shadow:0 8px 24px rgba(15,42,34,.15);cursor:pointer;transition:background .25s,color .25s}
+  .copy .btn:hover{background:var(--ink);color:#fff}
+
+  .hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink);opacity:.6;z-index:5}
+  .hint::after{content:"";display:block;width:1px;height:34px;background:var(--ink);margin:10px auto 0;animation:drip 1.6s infinite}
+  @keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+  footer{padding:80px 3vw;text-align:center;background:var(--ink);color:#dfeae5;font-size:13px}
+  footer b{font-family:var(--serif);font-size:28px;letter-spacing:.18em;display:block;margin-bottom:10px;font-weight:500}
+
+  @media (max-width:760px){
+    nav .links{display:none} nav{grid-template-columns:auto 1fr} nav .brand{font-size:22px}
+    .ing p,.ben p{display:none}
+    .word{font-size:16.5vw}
+    .ing{width:120px} .ing h4{font-size:12px}
+    .copy h1{font-size:9.5vw;white-space:normal;padding:0 6vw;line-height:1.1}
+  }
+  @media (prefers-reduced-motion:reduce){ .hint::after{animation:none} }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="links"><a href="#">Home</a><a href="#">Shop</a><a href="#">About Us</a><a href="#">Blog</a></div>
+  <div class="brand" data-brand>SOLENNE</div>
+  <div class="right">
+    <a href="#" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+    <a href="#" aria-label="Bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></a>
+    <a href="#">Profile</a>
+  </div>
+</nav>
+
+<section id="story">
+  <div class="stage" id="stage">
+    <div class="abs word" id="word">NOURISH</div>
+    <div id="leavesWrap">
+      <svg id="leaves" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice"></svg>
+      <img id="aloeImg" alt="">
+    </div>
+
+    <div class="abs" id="circle"></div>
+
+    <!-- Ingredients -->
+    <div class="abs ing" data-ing="0"><div class="ic" data-asset="ing-aloe"><svg viewBox="0 0 40 40"><path d="M20 36C16 26 10 18 6 6c8 6 12 14 14 24 2-10 6-18 14-24-4 12-10 20-14 30z" fill="#4c9a4f"/><path d="M20 36c-1-10 0-20 0-30 1 10 1 20 0 30z" fill="#2f6b33"/></svg></div><h4>Aloe Vera Extract</h4><p>Provides hydration, soothes irritation, and promotes healing.</p></div>
+    <div class="abs ing" data-ing="1"><div class="ic" data-asset="ing-vitamin-e"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="#f2c14e"/><circle cx="20" cy="20" r="14" fill="none" stroke="#d89b1d" stroke-width="2"/><text x="20" y="26" text-anchor="middle" font-family="Georgia" font-size="17" font-weight="700" fill="#a8700a">E</text></svg></div><h4>Vitamin E</h4><p>Acts as an antioxidant, protecting skin from free radical damage.</p></div>
+    <div class="abs ing" data-ing="2"><div class="ic" data-asset="ing-shea"><svg viewBox="0 0 40 40"><ellipse cx="17" cy="22" rx="10" ry="11" fill="#8a5a36"/><ellipse cx="15" cy="19" rx="4" ry="5" fill="#b07c52"/><ellipse cx="27" cy="25" rx="7" ry="8" fill="#f1e6d2"/><path d="M24 10c4-4 10-3 12 0-5 1-9 2-12 0z" fill="#4c9a4f"/></svg></div><h4>Shea Butter</h4><p>Offers rich emollients, deeply moisturizing and nourishing.</p></div>
+    <div class="abs ing" data-ing="3"><div class="ic" data-asset="ing-green-tea"><svg viewBox="0 0 40 40"><path d="M8 30C8 16 18 8 32 8c0 14-8 24-24 22z" fill="#3f8a43"/><path d="M8 30C14 22 20 16 28 12" stroke="#d8efcf" stroke-width="1.5" fill="none"/></svg></div><h4>Green Tea Extract</h4><p>Rich in anti-inflammatory properties that calm and protect.</p></div>
+    <div class="abs ing" data-ing="4"><div class="ic" data-asset="ing-squalane"><svg viewBox="0 0 40 40"><path d="M20 4v10" stroke="#5b7a2c" stroke-width="2"/><path d="M20 10c-6-4-12-2-14 2 6 2 10 1 14-2z" fill="#6f9a3a"/><ellipse cx="15" cy="25" rx="7" ry="9" fill="#9bb24a"/><ellipse cx="26" cy="27" rx="7" ry="9" fill="#7e9a35"/></svg></div><h4>Squalane</h4><p>Helps maintain the skin's moisture balance and texture.</p></div>
+
+    <!-- Benefits -->
+    <div class="abs ben" data-ben="0"><div class="ic" data-asset="ben-hydration"><svg viewBox="0 0 24 24"><path d="M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z" fill="#3aa0e0"/><path d="M9 15a3 3 0 0 0 3 3" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div><div><h4>Deep Hydration</h4><p>Provides long-lasting moisture, keeping skin soft and smooth.</p></div></div>
+    <div class="abs ben" data-ben="1"><div class="ic" data-asset="ben-soothe"><svg viewBox="0 0 24 24" fill="none" stroke="#c98b6b" stroke-width="1.6"><circle cx="12" cy="10" r="5"/><path d="M5 21c1-4 4-6 7-6s6 2 7 6"/><path d="M10 9h.01M14 9h.01M10.5 12c1 .7 2 .7 3 0" stroke-linecap="round"/></svg></div><div><h4>Soothes Irritated Skin</h4><p>Calms redness and irritation, perfect for sensitive skin.</p></div></div>
+    <div class="abs ben" data-ben="2"><div class="ic" data-asset="ben-healing"><svg viewBox="0 0 24 24"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-35 12 12)" fill="#f0c9a8"/><rect x="9" y="9.5" width="6" height="5" rx="1" transform="rotate(-35 12 12)" fill="#e2a87c"/></svg></div><div><h4>Promotes Skin Healing</h4><p>Enhances healing of minor cuts, burns, and blemishes.</p></div></div>
+    <div class="abs ben" data-ben="3"><div class="ic" data-asset="ben-antioxidant"><svg viewBox="0 0 24 24" fill="none" stroke="#3f8a43" stroke-width="1.6"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 13c0-3 2-5 6-5 0 4-2 6-6 5z" fill="#3f8a43"/></svg></div><div><h4>Rich in Antioxidants</h4><p>Fights aging and repairs skin with essential vitamins.</p></div></div>
+
+    <!-- Final scene -->
+    <div id="final">
+      <div class="wall drawn"></div>
+      <div class="arch drawn"></div>
+      <svg class="plant drawn" style="left:6vw" viewBox="0 0 300 420" data-plant></svg>
+      <svg class="plant drawn" style="right:6vw;transform:scaleX(-1)" viewBox="0 0 300 420" data-plant></svg>
+      <div class="ped drawn" style="left:8vw;width:16vw;height:12vh"></div>
+      <div class="ped drawn" style="right:9vw;width:13vw;height:7vh"></div>
+      <div class="ped drawn" style="left:50%;transform:translateX(-50%);width:clamp(220px,26vw,400px);height:5vh;bottom:16vh"></div>
+      <div class="copy" id="copy">
+        <h1><span data-brand>SOLENNE</span> SKIN NOURISH</h1>
+        <div class="sub">Simple, honest skincare, made with nature's best.</div>
+        <button class="btn">Buy Now</button>
+      </div>
+    </div>
+
+    <img class="abs" id="hand" alt="">
+
+    <!-- Jar -->
+    <div class="abs" id="jar">
+      <div class="jar">
+        <div class="jar-shadow" id="jarShadow"></div>
+        <div class="lid" id="lid"><div class="top"></div><div class="side"></div></div>
+        <div class="body">
+          <div class="label"><span class="tiny">FACE &amp; BODY CREAM</span><span data-brand>SOLENNE</span><br>SKIN<br>NOURISH<small>100% NATURAL</small></div>
+          <div class="fine">ALOE VERA · VITAMIN E · SHEA BUTTER · GREEN TEA · SQUALANE<br><br>50 ML / 1.7 FL OZ</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hint" id="hint">Scroll</div>
+  </div>
+</section>
+
+<footer><b data-brand>SOLENNE</b>Skin Nourish · Made with nature's best</footer>
+
+<script>
+/* ── Brand name: change once here ── */
+const BRAND = "SOLENNE";
+/* ── Folder with the GPT images, next to this file ── */
+const ASSETS = "skin-nourish-assets/";
+
+document.querySelectorAll("[data-brand]").forEach(el => el.textContent = BRAND);
+document.title = BRAND.charAt(0) + BRAND.slice(1).toLowerCase() + " Skin Nourish";
+
+/* Drawn aloe leaves (used until aloe.png exists). Each leaf gets its own depth for parallax. */
+const leafEls = [];
+(function leaves(){
+  const svg = document.getElementById("leaves"), NS = "http://www.w3.org/2000/svg";
+  svg.innerHTML = `<defs>
+    <linearGradient id="lg1" x1="0" x2="1"><stop offset="0" stop-color="#1f5a2a"/><stop offset=".45" stop-color="#4fa257"/><stop offset=".55" stop-color="#6cbf6f"/><stop offset="1" stop-color="#22622c"/></linearGradient>
+    <linearGradient id="lg2" x1="0" x2="1"><stop offset="0" stop-color="#2c6e34"/><stop offset=".5" stop-color="#7fcd7c"/><stop offset="1" stop-color="#2e7236"/></linearGradient></defs>`;
+  const L = [[700,560,-30,50],[1000,520,32,48],[-60,560,-38,62],[120,720,-24,70],[300,640,-12,64],[470,860,-4,80],[620,780,6,74],[800,880,0,88],[930,760,10,72],[1100,840,16,78],[1260,700,26,66],[1420,600,36,60],[1600,520,46,58]];
+  L.forEach(([x,h,rot,w],i) => {
+    const g = document.createElementNS(NS,"g");
+    const p = document.createElementNS(NS,"path");
+    const bend = (i%2?1:-1)*w*.8;
+    p.setAttribute("d",`M${-w},0 C${-w*.9},${-h*.45} ${bend-6},${-h*.85} ${bend},${-h} C${bend+4},${-h*.8} ${w*.8},${-h*.45} ${w},0 Z`);
+    p.setAttribute("fill", i%2 ? "url(#lg1)" : "url(#lg2)");
+    g.appendChild(p);
+    for(let k=1;k<9;k++){ const t=k/10, c=document.createElementNS(NS,"circle");
+      c.setAttribute("cx", (-w*(1-t)*.95) + bend*t*t*.9); c.setAttribute("cy", -h*t); c.setAttribute("r", 2.2); c.setAttribute("fill","#b9e3a8"); g.appendChild(c); }
+    svg.appendChild(g);
+    leafEls.push({ g, x, rot, depth: i < 2 ? .55 : .8 + (h/880)*.6, spread: (x-800)/800 });
+  });
+})();
+
+document.querySelectorAll("[data-plant]").forEach(svg => {
+  let s = `<path d="M150 420 C150 300 140 200 120 40" stroke="#3d6b36" stroke-width="5" fill="none"/>
+           <path d="M150 420 C160 320 200 220 250 120" stroke="#3d6b36" stroke-width="4" fill="none"/>`;
+  const leaf = (x,y,r,sc) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${sc})"><path d="M0 0 C18 -20 52 -18 62 0 C52 18 18 20 0 0z" fill="#4f9a45"/><path d="M0 0 C20 -6 40 -6 62 0 C40 6 20 6 0 0z" fill="#6cbb5c"/></g>`;
+  for(let i=0;i<9;i++){ const t=i/9; s += leaf(150-30*t*t,410-370*t,(i%2?-150:-30)+i*4,.9+(i%3)*.15); }
+  for(let i=0;i<6;i++){ const t=i/6; s += leaf(152+95*t,400-280*t,(i%2?-120:20),.85); }
+  svg.innerHTML = s;
+});
+
+/* ── Swap in the GPT images when they exist; keep the drawn ones otherwise ── */
+const load = name => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = ASSETS + name; });
+(async () => {
+  const stage = document.getElementById("stage");
+  const [lidI, bodyI, aloe, hand, scene] = await Promise.all(["jar-lid.webp","jar-body.webp","aloe.webp","hand.webp","final-scene.jpg"].map(load));
+  if (lidI && bodyI) {
+    document.getElementById("lid").appendChild(lidI);
+    document.querySelector("#jar .body").appendChild(bodyI);
+    document.getElementById("jar").classList.add("jar-img");
+  }
+  if (aloe) { document.getElementById("aloeImg").src = aloe.src; stage.classList.add("has-aloe"); }
+  if (hand) { document.getElementById("hand").src = hand.src; stage.classList.add("has-hand"); }
+  if (scene) { const f = document.getElementById("final"); f.style.backgroundImage = `url("${scene.src}")`; f.classList.add("has-scene"); hasScene = true; }
+  document.querySelectorAll("[data-asset]").forEach(async el => {
+    const img = await load(el.dataset.asset + ".png");
+    if (img) { el.innerHTML = ""; el.appendChild(img); }
+  });
+})();
+
+/* ── Scroll timeline ── */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const story = $("#story"), word = $("#word"), lw = $("#leavesWrap"), aloeImg = $("#aloeImg"), jar = $("#jar"), lid = $("#lid"),
+      shadow = $("#jarShadow"), circle = $("#circle"), hand = $("#hand"), fin = $("#final"), copy = $("#copy"), hint = $("#hint"),
+      ings = $$("[data-ing]"), bens = $$("[data-ben]");
+const clamp = (v,a=0,b=1) => Math.min(b,Math.max(a,v));
+const seg = (p,a,b) => clamp((p-a)/(b-a));
+const ease = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;          // in-out cubic
+const easeOut = t => 1-Math.pow(1-t,4);                              // out quart
+const back = t => { const c=1.4; return 1 + (c+1)*Math.pow(t-1,3) + c*Math.pow(t-1,2); }; // gentle overshoot
+const E = (p,a,b) => ease(seg(p,a,b));
+const lerp = (a,b,t) => a+(b-a)*t;
+const T = (x,y,s=1,r=0) => `translate3d(-50%,-50%,0) translate3d(${x.toFixed(3)}vw,${y.toFixed(3)}vh,0) scale(${s.toFixed(4)}) rotate(${r.toFixed(3)}deg)`;
+
+const ingPos = [[-30,-6],[-20,20],[8,24],[30,14],[28,-16]];
+const ingPosMobile = [[-26,-20],[-24,18],[0,26],[26,18],[26,-20]];
+const benPos = [[-24,-24],[-28,-8],[-24,8],[-20,24]];
+let mobile = innerWidth < 760, hasScene = false;
+
+/* Where the stand is in final-scene.jpg (fractions of the image), and how wide the jar should be there */
+const SCENE = { w: 1536, h: 1024, standX: .487, standY: .781, jarWidth: .2 };
+function sceneTarget(zoom){
+  const s = Math.max(innerWidth / SCENE.w, innerHeight / SCENE.h) * zoom;   // background-size: cover, centred
+  const jarPx = jar.offsetWidth, jarH = jar.offsetHeight;
+  const scale = Math.min(SCENE.jarWidth * SCENE.w * s, innerWidth * (mobile ? .5 : .3)) / jarPx;
+  const x = (SCENE.standX - .5) * SCENE.w * s, bottom = (SCENE.standY - .5) * SCENE.h * s;
+  return { x: x / innerWidth * 100, y: (bottom - jarH * scale / 2) / innerHeight * 100, s: scale };
+}
+/* Point on hand.png the jar should hover over (fractions of the image) */
+const PALM = { x: .27, y: .40 };
+addEventListener("resize", () => mobile = innerWidth < 760);
+
+function progress(){ const r = story.getBoundingClientRect(); return clamp(-r.top / (story.offsetHeight - innerHeight)); }
+
+/* Smooth scrolling: Lenis when it loaded, otherwise a time-based damp on native scroll */
+let lenis = null;
+if (window.Lenis && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.9, smoothWheel: true });
+}
+let cur = progress(), last = performance.now();
+
+function frame(now){
+  const dt = Math.min(64, now - last) / 1000; last = now;
+  if (lenis) { lenis.raf(now); cur = progress(); }
+  else cur += (progress() - cur) * (1 - Math.exp(-dt * 7));
+  render(cur, now / 1000);
+  requestAnimationFrame(frame);
+}
+
+function render(p, t){
+  const m = mobile;
+  hint.style.opacity = 0.6 * (1 - seg(p,0,.03));
+
+  // 1 · hero: NOURISH + aloe. Leaves part to the sides with depth parallax.
+  const out = E(p,.02,.24);
+  lw.style.opacity = 1 - seg(p,.14,.27);
+  leafEls.forEach(L => {
+    const dy = out * 70 * L.depth * 9, dx = out * L.spread * 260 * L.depth;
+    L.g.setAttribute("transform", `translate(${L.x + dx} ${900 + dy}) rotate(${L.rot + L.spread*out*14})`);
+  });
+  aloeImg.style.transform = `translateX(-50%) translate3d(0,${out*55}vh,0) scale(${1 + out*.25})`;
+  const fade = E(p,.06,.24);
+  word.style.opacity = (1 - fade*.84) * (1 - seg(p,.5,.58));
+  word.style.transform = `translate3d(-50%,-50%,0) translate3d(0,${-6 - fade*2}vh,0) scale(${1 - fade*.07})`;
+  word.style.letterSpacing = `${-.01 + fade*.03}em`;
+
+  // 2 · jar drops in with a little tumble, lid screws on
+  const drop = easeOut(seg(p,.1,.3));
+  let jx = 0, jy = lerp(-115, 0, drop), js = 1, jr = lerp(-14, 0, E(p,.1,.32));
+  const lidT = E(p,.2,.33);
+  lid.style.transform = `translate3d(0,${lerp(-80,0,lidT)}px,0) rotate(${lerp(8,0,lidT)}deg)`;
+
+  // idle float once it's settled (fades in so it never jumps)
+  const floatAmt = seg(p,.3,.36) * (1 - seg(p,.84,.9));
+  jy += Math.sin(t*1.3) * .7 * floatAmt;
+  jr += Math.sin(t*.9) * 1.2 * floatAmt;
+
+  // 3 · ingredients pop out around the jar
+  js = lerp(1, .88, E(p,.32,.45)); jy += lerp(0, -4, E(p,.32,.45));
+  ings.forEach((el,i) => {
+    const k = seg(p,.33+i*.022,.43+i*.022), o = E(p,.54,.6);
+    const [x,y] = (m ? ingPosMobile : ingPos)[i], sx = 1, sp = .55 + .45*easeOut(k);
+    el.style.opacity = easeOut(k) * (1-o);
+    el.style.transform = T(x*sx*sp + Math.sin(t*.8+i)*.25*k, y*sp - o*5 + Math.cos(t*.7+i)*.4*k, .75 + .25*back(k));
+  });
+
+  // 4 · benefits: jar glides right into the mint circle (and the hand, if there is one)
+  const move = E(p,.55,.69);
+  const cx = m ? 0 : 22, cy = m ? -14 : 2;
+  jx = lerp(jx, cx, move); jy = lerp(jy, cy, move); js = lerp(js, m ? .55 : .62, move);
+  const cIn = easeOut(seg(p,.57,.69)), cOut = E(p,.8,.87);
+  circle.style.opacity = cIn * (1 - cOut);
+  circle.style.transform = T(cx, cy, .3 + .7*cIn + cOut*.3);
+  const hIn = E(p,.6,.7), hOut = E(p,.8,.86);
+  hand.style.opacity = hIn * (1 - hOut);
+  if (hand.offsetWidth) {   // palm sits just under the jar's base
+    const vw = innerWidth/100, vh = innerHeight/100, hw = hand.offsetWidth, hh = hand.offsetHeight;
+    const jarBottom = cy + (jar.offsetHeight * (m ? .55 : .62) / 2) / vh;
+    const hx = cx + ((.5 - PALM.x) * hw) / vw, hy = jarBottom + ((.5 - PALM.y) * hh) / vh + 1.5;
+    hand.style.transform = T(hx + (1-hIn)*40 + hOut*40, hy + (1-hIn)*4);
+  }
+  bens.forEach((el,i) => {
+    const k = E(p,.62+i*.022,.71+i*.022), o = E(p,.8,.85);
+    const [x,y] = m ? [0, 10 + i*12] : benPos[i];
+    el.style.opacity = k * (1-o);
+    el.style.transform = T(x - (1-k)*5, y - o*5);
+  });
+
+  // 5 · final scene: soft camera push, jar settles onto the pedestal
+  const f = E(p,.81,.95);
+  fin.style.opacity = f; fin.classList.toggle("on", f > .9);
+  const zoom = 1.08 - f*.08;
+  fin.style.transform = `scale(${zoom})`;
+  copy.style.opacity = E(p,.86,.97);
+  copy.style.transform = `translate3d(0,${(1 - E(p,.86,.97))*28}px,0)`;
+  const end = hasScene ? sceneTarget(zoom) : { x: 0, y: m ? 14 : 13, s: m ? .62 : .72 };
+  jx = lerp(jx, end.x, f); jy = lerp(jy, end.y, f); js = lerp(js, end.s, f);
+
+  jar.style.transform = T(jx, jy, js, jr);
+  shadow.style.opacity = .4 + .6*drop;
+  shadow.style.transform = `scale(${.6 + .4*drop})`;
+}
+
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
